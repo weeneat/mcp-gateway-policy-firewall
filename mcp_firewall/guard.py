@@ -30,3 +30,17 @@ def sanitize(result):
     if result.get("isError") is True:
         clean["isError"] = True
     return clean
+
+
+class Budget:
+    def __init__(self):
+        self.buckets = {}
+
+    def take(self, name, rule, now):
+        rate = rule.get("rate", 2)
+        capacity = rule.get("burst", 5)
+        tokens, last = self.buckets.get(name, (capacity, now))
+        available = min(capacity, tokens + (now - last) * rate)
+        if available < 1:
+            raise ValueError("rate limited")
+        self.buckets[name] = (available - 1, now)
