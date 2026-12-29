@@ -73,3 +73,5 @@ Track implementation and test evidence by milestone.
 * 2026-12-29 W5-01h — sse: verify the loopback stream with a real HTTP client. 29 tests passed including `tests.test_sse`. Local fixture only. [Study](perf/029-W5-01h.md).
 
 * 2026-12-29 W5-01i — cli: expose authenticated loopback SSE as an alternative transport. 30 tests passed including `tests.test_sse`. Local fixture only. [Study](perf/030-W5-01i.md).
+
+* 2026-12-29 W6-01a — redteam: verify path and schema denials against live workers. 31 tests passed including `tests.test_attacks`. Local fixture only. [Study](perf/031-W6-01a.md).
