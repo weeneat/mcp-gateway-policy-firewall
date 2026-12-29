@@ -41,3 +41,5 @@ Track implementation and test evidence by milestone.
 * 2026-12-29 W3-01a — router: launch and address multiple namespaced workers. 13 tests passed including `tests.test_gateway.Proxy.test_routes`. Local fixture only. [Study](perf/013-W3-01a.md).
 
 * 2026-12-29 W3-01b — demo: route file reads and fixed git status commands. 14 tests passed including `tests.test_gateway`. Local fixture only. [Study](perf/014-W3-01b.md).
+
+* 2026-12-29 W3-01c — audit: verify canonical records against an external head. 15 tests passed including `tests.test_audit.Chain.test_anchor`. Local fixture only. [Study](perf/015-W3-01c.md).
