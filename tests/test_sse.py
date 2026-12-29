@@ -72,3 +72,14 @@ class Transport(unittest.TestCase):
         h.do_POST()
         h.send_error.assert_called_once_with(404)
         h.server.gateway.handle.assert_called_once_with({})
+
+    def test_cli(self):
+        import os
+        from unittest.mock import patch
+        from mcp_firewall.__main__ import main
+        with patch.dict(os.environ, MCP_SSE_TOKEN=""):
+            with self.assertRaises(ValueError):
+                main(["policy.json", "unused", "--sse", "1234"])
+        with patch("mcp_firewall.sse.serve") as listen:
+            main(["policy.json", "unused", "--sse", "1234"])
+            self.assertEqual(listen.call_args.args[0], 1234)
