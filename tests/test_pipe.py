@@ -16,3 +16,15 @@ class Pipe(unittest.TestCase):
             with self.assertRaises(TimeoutError):
                 exchange(p, b'a' * 65536, timeout=.01)
             p.kill()
+
+    def test_mismatch(self):
+        from mcp_firewall.transport import Worker
+        code = """input()
+print('{"jsonrpc":"2.0","id":2,"result":{}}')"""
+        worker = Worker([sys.executable, "-c", code])
+        try:
+            with self.assertRaises(OSError):
+                worker.call("ping", {})
+            self.assertIsNotNone(worker.child.poll())
+        finally:
+            worker.close()
