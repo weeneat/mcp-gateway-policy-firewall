@@ -29,3 +29,5 @@ Track implementation and test evidence by milestone.
 * 2026-12-29 W1-01g — transport: retire workers on mismatched response IDs. 6 tests passed including `tests.test_pipe.Pipe.test_mismatch`. Local fixture only. [Study](perf/007-W1-01g.md).
 
 * 2026-12-29 W1-01h — router: proxy tool discovery and calls over stdio. 7 tests passed including `tests.test_gateway`. Local fixture only. [Study](perf/008-W1-01h.md).
+
+* 2026-12-29 W2-01a — policy: validate closed string schemas and argument allowlists. 8 tests passed including `tests.test_policy`. Local fixture only. [Study](perf/009-W2-01a.md).
