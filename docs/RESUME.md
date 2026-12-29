@@ -31,3 +31,5 @@ Track implementation and test evidence by milestone.
 * 2026-12-29 W1-01h — router: proxy tool discovery and calls over stdio. 7 tests passed including `tests.test_gateway`. Local fixture only. [Study](perf/008-W1-01h.md).
 
 * 2026-12-29 W2-01a — policy: validate closed string schemas and argument allowlists. 8 tests passed including `tests.test_policy`. Local fixture only. [Study](perf/009-W2-01a.md).
+
+* 2026-12-29 W2-01b — policy: resolve file targets before enforcing workspace containment. 9 tests passed including `tests.test_policy.Policy.test_jail`. Local fixture only. [Study](perf/010-W2-01b.md).
