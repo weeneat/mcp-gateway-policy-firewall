@@ -27,3 +27,5 @@ Track implementation and test evidence by milestone.
 * 2026-12-29 W1-01f — transport: bound pipe reads and writes by deadline. 5 tests passed including `tests.test_pipe`. Local fixture only. [Study](perf/006-W1-01f.md).
 
 * 2026-12-29 W1-01g — transport: retire workers on mismatched response IDs. 6 tests passed including `tests.test_pipe.Pipe.test_mismatch`. Local fixture only. [Study](perf/007-W1-01g.md).
+
+* 2026-12-29 W1-01h — router: proxy tool discovery and calls over stdio. 7 tests passed including `tests.test_gateway`. Local fixture only. [Study](perf/008-W1-01h.md).
