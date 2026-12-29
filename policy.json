@@ -1,0 +1,12 @@
+{
+  "caller": "demo",
+  "servers": {"web": ["python3", "-m", "mcp_firewall.demo_tools", "web"]},
+  "capabilities": ["web.fetch"],
+  "rules": {
+    "web.fetch": {
+      "tier": "READ_ONLY", "untrusted": true,
+      "schema": {"type": "object", "properties": {"url": {"type": "string"}},
+                 "required": ["url"], "additionalProperties": false}
+    }
+  }
+}
