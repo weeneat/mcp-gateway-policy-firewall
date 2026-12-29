@@ -81,3 +81,5 @@ Track implementation and test evidence by milestone.
 * 2026-12-29 W6-02a — bench: reject miscorrelated benchmark responses. 32 tests passed including `tests.test_bench`. Local fixture only. [Study](perf/033-W6-02a.md).
 
 * 2026-12-29 W6-02b — bench: validate exact tool text and sample Linux worker memory. 32 tests passed including `tests.test_bench`. Local fixture only. [Study](perf/034-W6-02b.md).
+
+* 2026-12-29 W6-02c — bench: pair 10000 direct and proxied calls and track RSS. 33 tests passed including `tests.test_bench`. Local fixture only. [Study](perf/035-W6-02c.md).

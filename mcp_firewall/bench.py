@@ -86,3 +86,46 @@ def sample(pid):
     pages = (root / "smaps_rollup").read_text().splitlines()
     rss = int(next(line for line in pages if line.startswith("Rss:")).split()[1]) * 1024
     return [children, rss, max(rss, int(fields["VmHWM"].split()[0]) * 1024)]
+
+
+def run(folder):
+    config = folder / "policy.json"
+    config.write_text(json.dumps(policy()))
+    audit = folder / "audit.jsonl"
+    argv = [sys.executable, "-m", "mcp_firewall", config, audit]
+    pairs, memory = [], []
+    with ExitStack() as stack:
+        direct = [stack.enter_context(client(WEB, ["fetch"])) for _ in TOOLS]
+        gateway = stack.enter_context(client(argv, TOOLS))
+        for i in range(100 + COUNT):
+            n = i % len(TOOLS)
+            routes = [(direct[n], "fetch"), (gateway, TOOLS[n])]
+            step = 1 if i % 2 == 0 else -1
+            times = [call(proc, name, i) for proc, name in routes[::step]]
+            if i >= 100:
+                pairs.append(times[::step])
+            if (i + 1 - 100) % 250 == 0:
+                memory.append(sample(gateway.pid))
+    raw = dict(pairs_ns=pairs, memory=memory, python=sys.version, host=os.uname(),
+               affinity=sorted(os.sched_getaffinity(0)), run=folder.name)
+    (folder / "samples.json").write_text(json.dumps(raw))
+    return pairs, memory
+
+
+def percentiles(values):
+    ordered = sorted(values)
+    return {f"p{n}_ns": ordered[n * COUNT // 100 - 1] for n in (50, 99)}
+
+
+def summarize(pairs, memory):
+    if len(pairs) != COUNT or len(memory) != COUNT // 250 + 1:
+        raise ValueError("Incomplete benchmark")
+    children, rss, hwm = zip(*memory)
+    stable = len(set(children[0])) == 5 and all(c == children[0] for c in children)
+    span = max(rss) - min(rss)
+    direct, proxy = zip(*pairs)
+    extra = percentiles(b - a for a, b in pairs)
+    ok = stable and max(hwm) < 20_000_000 and span <= 1_000_000 and extra["p99_ns"] < 2_000_000
+    return dict(passed=ok, pairs=COUNT, stable_five=stable, peak_bytes=max(hwm),
+                rss_span_bytes=span, direct=percentiles(direct), proxy=percentiles(proxy),
+                added=extra)

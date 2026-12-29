@@ -10,3 +10,9 @@ class TransportTests(unittest.TestCase):
         self.stdout = io.BytesIO(b'{"jsonrpc":"2.0","id":2,"result":{}}\n')
         with self.assertRaises(ValueError):
             bench.request(self, "tools/list", {}, 1)
+
+    def test_payload(self):
+        self.stdin = io.BytesIO()
+        self.stdout = io.BytesIO(b'{"jsonrpc":"2.0","id":3,"result":{}}\n')
+        with self.assertRaises(ValueError):
+            bench.call(self, "fetch", 0)
