@@ -65,3 +65,22 @@ class Session:
         else:
             return error(key, -32601, "unknown method")
         return {"jsonrpc": "2.0", "id": key, "result": result}
+
+
+def serve(session, source, sink):
+    while data := source.readline(LIMIT + 1):
+        try:
+            request = decode(data)
+        except ValueError:
+            reply = error(None, -32700, "parse error")
+        else:
+            reply = session.handle(request)
+        if reply is not None:
+            try:
+                output = frame(reply)
+            except (ValueError, RecursionError):
+                output = frame(error(None, -32603, "response too large"))
+            sink.write(output)
+            sink.flush()
+        if len(data) > LIMIT:
+            break

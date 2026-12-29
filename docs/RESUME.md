@@ -19,3 +19,5 @@ Track implementation and test evidence by milestone.
 * 2026-12-29 W1-01b — tools: measure checked workloads separately from profiling. 1 test passed including `tests.test_rpc`. Local fixture only. [Study](perf/002-W1-01b.md).
 
 * 2026-12-29 W1-01c — rpc: require initialization before tool dispatch. 2 tests passed including `tests.test_rpc`. Local fixture only. [Study](perf/003-W1-01c.md).
+
+* 2026-12-29 W1-01d — rpc: serve newline requests and recover from malformed input. 3 tests passed including `tests.test_rpc.Frames.test_stdio`. Local fixture only. [Study](perf/004-W1-01d.md).

@@ -25,3 +25,15 @@ class Frames(unittest.TestCase):
         self.assertIn("error", session.handle(dict(req, method="unknown")))
         self.assertEqual(session.handle(dict(req, method="ping"))["id"], "key")
         self.assertIn("error", session.handle(dict(req, id=True)))
+
+    def test_stdio(self):
+        from io import BytesIO
+        from mcp_firewall.rpc import Session, serve
+        ping = frame({"jsonrpc": "2.0", "id": 1, "method": "ping"})
+        source = BytesIO(b'{\n' + ping + b'X' * LIMIT + ping)
+        target = BytesIO()
+        serve(Session(), source, target)
+        first, second, third = map(decode, target.getvalue().splitlines())
+        self.assertEqual(first["error"]["code"], -32700)
+        self.assertEqual(second["result"], {})
+        self.assertIn("error", third)
