@@ -1,5 +1,7 @@
 import fcntl
 import json
+import os
+import time
 from hashlib import sha256
 
 ZERO = "0" * 64
@@ -36,3 +38,35 @@ def verify(path, expected=None):
         if expected is not None and expected != head:
             raise ValueError("wrong audit head")
         return head
+
+
+class Audit:
+    def __init__(self, path):
+        self.path = path
+        flags = os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW
+        with os.fdopen(os.open(path, flags, 0o600), "rb") as log:
+            self.file = os.fstat(log.fileno())
+            self.size = self.file.st_size
+        verify(path)
+
+    def record(self, caller, tool, args, decision):
+        arg_hash = sha256(encode(args)).hexdigest()
+        flags = os.O_RDWR | os.O_APPEND | os.O_NOFOLLOW
+        with os.fdopen(os.open(self.path, flags), "a+b", buffering=0) as log:
+            fcntl.flock(log, fcntl.LOCK_EX)
+            end = log.seek(0, os.SEEK_END)
+            if end < self.size or not os.path.samestat(self.file, os.fstat(log.fileno())):
+                raise OSError("audit file replaced or truncated")
+            head = ZERO
+            if end:
+                log.seek(max(0, end - LIMIT))
+                tail = log.read(LIMIT)
+                _, head = check(tail[tail.rfind(b"\n", 0, -1) + 1:])
+            row = seal(dict(prev=head, ts_ns=time.time_ns(), caller=caller,
+                            tool=tool, args_sha256=arg_hash, decision=decision))
+            line = encode(row) + b"\n"
+            if len(line) > LIMIT or log.write(line) != len(line):
+                raise OSError("audit write failed")
+            self.size = end + len(line)
+            os.fdatasync(log.fileno())
+            return row["hash"]

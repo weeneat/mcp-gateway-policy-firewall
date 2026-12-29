@@ -43,3 +43,5 @@ Track implementation and test evidence by milestone.
 * 2026-12-29 W3-01b — demo: route file reads and fixed git status commands. 14 tests passed including `tests.test_gateway`. Local fixture only. [Study](perf/014-W3-01b.md).
 
 * 2026-12-29 W3-01c — audit: verify canonical records against an external head. 15 tests passed including `tests.test_audit.Chain.test_anchor`. Local fixture only. [Study](perf/015-W3-01c.md).
+
+* 2026-12-29 W3-01d — audit: sync linked decision records with argument digests. 16 tests passed including `tests.test_audit.Chain.test_changed_decision`. Local fixture only. [Study](perf/016-W3-01d.md).
