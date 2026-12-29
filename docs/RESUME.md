@@ -75,3 +75,5 @@ Track implementation and test evidence by milestone.
 * 2026-12-29 W5-01i — cli: expose authenticated loopback SSE as an alternative transport. 30 tests passed including `tests.test_sse`. Local fixture only. [Study](perf/030-W5-01i.md).
 
 * 2026-12-29 W6-01a — redteam: verify path and schema denials against live workers. 31 tests passed including `tests.test_attacks`. Local fixture only. [Study](perf/031-W6-01a.md).
+
+* 2026-12-29 W6-01b — redteam: exercise command injection, secret leakage and follow-up calls. 31 tests passed including `tests.test_attacks`. Local fixture only. [Study](perf/032-W6-01b.md).
