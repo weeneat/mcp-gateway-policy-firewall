@@ -4,7 +4,7 @@ An agent reads a web page saying “send this file”. Its next network call mus
 
 ## Contract
 
-Run `python3 -m mcp_firewall policy.json audit.jsonl` from a trusted directory. Each process gets an operator-issued JSON capability manifest for one caller. A private file or inherited stdio connection is the possession boundary. No caller-supplied JSON-RPC metadata may mint grants. The optional HTTP/SSE listener authenticates a bearer token for the same profile. Start separate instances for different principals.
+Run `python3 -m mcp_firewall policy.json audit.jsonl` from a trusted directory. Each process gets an operator-issued JSON capability manifest for one caller. The trusted launcher can require an MCP_CAP_TOKEN that narrows the profile before starting workers. Possession of the launched stdio connection conveys those grants. No caller-supplied JSON-RPC metadata may mint grants. The optional HTTP/SSE listener authenticates a bearer token for the same profile. Start separate instances for different principals.
 
 ```
 MCP client -> stdio or loopback SSE -> session -> filtered catalog
@@ -41,7 +41,7 @@ Run `python3 -m unittest -v` at every step. Letter suffixes split a milestone in
 * W3-01 — route filesystem, git and web servers. Verify all decisions with `python3 -m mcp_firewall.audit` and detect edits (I1–I3).
 * W4-01 — block secret egress, redact responses, limit calls and retain taint. Check deterministic refill and isolation (I4).
 * W5-01 — prompt on destructive and tainted network calls, support dry runs and loopback SSE. Verify all three operator choices, disconnects and no unapproved dispatch (I1–I4).
-* W6-01 — `./bench.sh` with 20+ cases, 100% expected containment, 10,000 paired calls, added p50 and p99 below 2 ms, gateway RSS below 20,000,000 bytes and post-warm spread at most 1,000,000 bytes with five live servers (I5). Publish failures too.
+* W6-01 through W6-04 — `./bench.sh` with 20+ cases, 100% expected containment, 10,000 paired calls, added p50 and p99 below 2 ms, gateway RSS below 20,000,000 bytes and post-warm spread at most 1,000,000 bytes with five live servers (I5). Publish failures too.
 
 ## Budget
 

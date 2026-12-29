@@ -2,15 +2,19 @@
 
 ## Demonstrated work
 
-See the incremental checks below.
+* Built a Python MCP gateway routing three local tool servers with filtered discovery, token-scoped grants, canonical path validation, session taint, rate limits and terminal approvals.
+* Implemented a SHA-256 audit chain with verification against an external head and tested 27/27 deterministic security checks including control cases.
+* Measured 1.030–1.710 ms added p99 latency and at most 18.51 MB gateway RSS across three 10,000-pair serial stdio runs with five mock workers. [Results](PERFORMANCE.md)
 
 ## Targets
 
-See W6-01 in DESIGN.md. Only measured acceptance results qualify for publication.
+W6-01 percentile, gateway memory, flatness and deterministic containment thresholds passed locally. Individual calls can exceed 2 ms. Production performance, adversarial completeness and whole-process-tree memory remain outside these claims.
 
 ## Skills
 
-Track implementation and test evidence by milestone.
+* Python subprocess management, bounded stdio framing and legacy HTTP/SSE (W1, W5).
+* Capability policy, schema validation, path containment, taint and rate controls (W2–W5).
+* Audit integrity, failure injection, paired latency studies and Linux RSS measurement (W3, W6).
 
 ## Evidence log
 
@@ -93,3 +97,12 @@ Track implementation and test evidence by milestone.
 * 2026-12-29 W6-03c — test: exercise randomized path boundaries and identifier isolation. 38 tests passed including `tests.test_policy.Policy.test_random`. Local fixture only. [Study](perf/039-W6-03c.md).
 
 * 2026-12-29 W6-04a — bench: run containment and latency checks from one command. 39 tests passed including `tests.test_bench`. Local fixture only. [Study](perf/040-W6-04a.md).
+
+
+## Final review · 2026-12-29
+
+* I1 — tested malformed input, mismatched IDs, timeout, initialization, namespacing and disconnect. Live loopback CLI probe rejected an unauthenticated GET, then discovered tools, returned hello.txt and denied traversal under a single authenticated session.
+* I2 — reviewed direct and hidden calls, closed schemas, credentials and 128 seeded path cases. Stable tree assumption remains essential.
+* I3 — checked edits, concurrent writers, missing log and truncation with an independent anchor. Audit records authorization before execution.
+* I4 — exercised redaction, sticky taint, bucket boundaries, temporary file deletion with explicit consent, dry runs and session denials. A pseudo-terminal smoke test returned the operator's deny choice.
+* I5 — three complete acceptance runs at 581a89a. See [raw results](results/) and [thresholds](PERFORMANCE.md). The full offline suite contained 39 tests plus one explicit loopback integration test.
