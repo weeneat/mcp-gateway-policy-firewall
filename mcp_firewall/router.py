@@ -8,7 +8,8 @@ from .transport import Worker
 
 
 class Gateway(Session):
-    def __init__(self, profile, log, gate=None):
+    def __init__(self, profile, log, gate=None, dry=False):
+        self.dry = dry
         self.gate = gate or Gate()
         self.audit = Audit(log)
         self.profile = profile
@@ -53,10 +54,14 @@ class Gateway(Session):
             self.budget.take(name, rule, time.monotonic())
             if rule["tier"] == "NETWORK_EGRESS" and any(map(sensitive, args.values())):
                 raise ValueError
-            decision = self.gate.decide(name, args, rule["tier"], self.tainted)
+            decision = self.gate.decide(name, args, rule["tier"], self.tainted, self.dry)
         except (ValueError, OSError):
             self.audit.record(caller, name, params.get("arguments"), "deny")
             raise ValueError from None
+        if self.dry:
+            self.audit.record(caller, name, args, "dry " + decision)
+            self.tainted |= bool(rule.get("untrusted"))
+            return {"content": [{"type": "text", "text": "dry " + decision}]}
         self.audit.record(caller, name, args, decision)
         namespace, tool = name.split(".", 1)
         result = self.workers[namespace].call(method, {"name": tool, "arguments": args})

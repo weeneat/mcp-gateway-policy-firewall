@@ -106,3 +106,13 @@ class Proxy(unittest.TestCase):
             self.assertEqual(gateway.workers["fs"].serial, serial + 1)
             rows = list(map(decode, self.log.read_bytes().splitlines()))
             self.assertEqual([r["decision"] for r in rows], ["deny", "approved", "deny"])
+
+    def test_dry(self):
+        cfg = decode(Path("policy.json").read_bytes())
+        with Gateway(cfg, self.log, dry=True) as gateway:
+            before = gateway.workers["web"].serial
+            for tool, verdict in [("fetch", "dry allow"), ("send", "dry needs approval")]:
+                params = {"name": "web." + tool, "arguments": {"url": "hello"}}
+                result = gateway.dispatch("tools/call", params)
+                self.assertEqual(result["content"][0]["text"], verdict)
+            self.assertEqual(before, gateway.workers["web"].serial)

@@ -19,11 +19,13 @@ class Gate:
         self.ask = ask
         self.blocked = set()
 
-    def decide(self, name, args, tier, tainted):
+    def decide(self, name, args, tier, tainted, dry=False):
         if name in self.blocked:
             raise ValueError
         if tier != "DESTRUCTIVE" and not (tainted and tier == "NETWORK_EGRESS"):
             return "allow"
+        if dry:
+            return "needs approval"
         summary = dict(tool=name, arguments=args, tier=tier, tainted=tainted)
         answer = self.ask(json.dumps(summary, ensure_ascii=True))
         if answer == "x":

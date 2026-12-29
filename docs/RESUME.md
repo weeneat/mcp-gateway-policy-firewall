@@ -59,3 +59,5 @@ Track implementation and test evidence by milestone.
 * 2026-12-29 W5-01a — approval: prompt on the controlling terminal and remember denials. 23 tests passed including `tests.test_approval`. Local fixture only. [Study](perf/022-W5-01a.md).
 
 * 2026-12-29 W5-01b — router: require one-time consent for destructive operations. 24 tests passed including `tests.test_gateway.Proxy.test_consent`. Local fixture only. [Study](perf/023-W5-01b.md).
+
+* 2026-12-29 W5-01c — cli: simulate policy and taint without forwarding tool calls. 25 tests passed including `tests.test_gateway.Proxy.test_dry`. Local fixture only. [Study](perf/024-W5-01c.md).
