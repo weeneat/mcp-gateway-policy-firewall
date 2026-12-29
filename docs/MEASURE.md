@@ -1,0 +1,9 @@
+# Reading the incremental studies
+
+Run from the repository root on CPython 3.14.4, default flags. The [design](DESIGN.md) records host, storage, CPU affinity and limits. Study 001 uses the same driver, initially from scratch and then tracked as tools/measure.py. Use each study's revision for its tests. The driver needs Python 3.11+ for adaptive disassembly.
+
+Each study asks what it costs to exercise the new behavior, with the selected unittest assertions as correctness oracle. Follow the command's test name for exact inputs, counts, negative cases and fixtures. Serial arrivals, one warm pass then seven wall clock trials on a warm filesystem, one suite invocation per sample, including test loading, process startup where applicable and fixture teardown. Zero is a mathematical lower bound only. The minimum is a demonstrated practical time under these conditions. The gap to median captures variability. Earlier revisions lack the tested behavior unless stated. No speedup inference across different tests. W6 compares equivalent direct and proxied operations.
+
+Separate runs measure Python allocations during the test in the parent (excluding preexisting objects, worker RSS and filesystem cache), profile self time including the harness, and inspect static CPython instructions on the indicated path. CALL crosses into helpers or the runtime, BINARY includes indexing and arithmetic, comparisons and jumps implement guards. Instrumentation can change specialization. Worker code inspected from the parent can remain cold. These are not dynamic instruction counts.
+
+System call notes are models of relevant operations excluding imports and interpreter startup. Sandbox ptrace is denied. A separate authorized `strace -f -c python3 -m unittest tests.test_rpc` for W1-01a counted 1,331 calls including startup, 110 returning errors (including import probes). See PERFORMANCE.md for acceptance measurements.
