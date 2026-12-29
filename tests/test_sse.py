@@ -56,3 +56,19 @@ class Transport(unittest.TestCase):
         h.server.stream = h.connection
         h.do_GET()
         h.send_error.assert_called_with(409)
+
+    def test_post(self):
+        h = self.handler()
+        h.path, h.server.stream = "/messages/fake", h.connection
+        h.headers = Message()
+        h.headers["Content-Type"] = "application/json"
+        h.headers["Content-Length"] = "2"
+        h.rfile = BytesIO(b"{}")
+        h.server.gateway.handle.return_value = {"id": 1}
+        h.do_POST()
+        h.send_response.assert_called_with(202)
+        h.server.stream.sendall.assert_called_once_with(b'event: message\ndata: {"id": 1}\n\n')
+        h.path = "/messages/wrong"
+        h.do_POST()
+        h.send_error.assert_called_once_with(404)
+        h.server.gateway.handle.assert_called_once_with({})

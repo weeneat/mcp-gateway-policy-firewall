@@ -85,3 +85,24 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
         self.wfile.write(f"event: endpoint\ndata: {server.endpoint}\n\n".encode())
+
+    def do_POST(self):
+        server = self.server
+        server.service_actions()
+        if self.path != server.endpoint:
+            return self.send_error(404)
+        try:
+            request = body(self.headers, self.rfile)
+        except (ValueError, RecursionError):
+            return self.send_error(400)
+        self.send_response(202)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+        try:
+            result = server.gateway.handle(request)
+            if result is not None:
+                message = json.dumps(result)
+                server.stream.sendall(f"event: message\ndata: {message}\n\n".encode())
+        except Exception:
+            server.detach()
+            raise
