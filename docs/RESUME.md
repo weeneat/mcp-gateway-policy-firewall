@@ -69,3 +69,5 @@ Track implementation and test evidence by milestone.
 * 2026-12-29 W5-01f — sse: announce an authenticated event endpoint. 28 tests passed including `tests.test_sse.Transport.test_get`. Local fixture only. [Study](perf/027-W5-01f.md).
 
 * 2026-12-29 W5-01g — sse: deliver JSON replies only to the active session. 29 tests passed including `tests.test_sse.Transport.test_post`. Local fixture only. [Study](perf/028-W5-01g.md).
+
+* 2026-12-29 W5-01h — sse: verify the loopback stream with a real HTTP client. 29 tests passed including `tests.test_sse`. Local fixture only. [Study](perf/029-W5-01h.md).

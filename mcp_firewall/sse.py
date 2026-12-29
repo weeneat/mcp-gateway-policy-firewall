@@ -106,3 +106,12 @@ class Handler(BaseHTTPRequestHandler):
         except Exception:
             server.detach()
             raise
+
+
+def serve(port, factory):
+    token = os.environ.pop("MCP_SSE_TOKEN", "")
+    if len(token) < 32 or not token.isascii() or not token.isalnum():
+        raise ValueError("Set MCP_SSE_TOKEN to at least 32 random ASCII letters/digits")
+    with Server(("127.0.0.1", port), Handler) as server:
+        server.token, server.factory = token, factory
+        server.serve_forever()
