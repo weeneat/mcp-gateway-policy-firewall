@@ -6,25 +6,30 @@ from .transport import Worker
 class Gateway(Session):
     def __init__(self, profile):
         self.profile = profile
-        self.namespace, self.argv = next(iter(profile["servers"].items()))
+        self.workers = {}
+        self.tools = {}
 
     def __enter__(self):
-        self.worker = Worker(self.argv)
         try:
-            result = self.worker.call("initialize", {"protocolVersion": VERSION,
-                                      "clientInfo": INFO, "capabilities": {}})
-            if result.get("protocolVersion") != VERSION:
-                raise ValueError("incompatible version")
-            self.worker.call("notifications/initialized", {}, notify=True)
-            listing = self.worker.call("tools/list", {})
-            self.tools = catalog(self.profile, self.namespace, listing)
+            for namespace, argv in self.profile["servers"].items():
+                if not namespace or "." in namespace:
+                    raise ValueError("invalid namespace")
+                worker = self.workers[namespace] = Worker(argv)
+                result = worker.call("initialize", {"protocolVersion": VERSION,
+                                     "clientInfo": INFO, "capabilities": {}})
+                if result.get("protocolVersion") != VERSION:
+                    raise ValueError("incompatible version")
+                worker.call("notifications/initialized", {}, notify=True)
+                listing = worker.call("tools/list", {})
+                self.tools.update(catalog(self.profile, namespace, listing))
             return self
         except BaseException:
-            self.worker.close()
+            self.__exit__()
             raise
 
     def __exit__(self, *exc):
-        self.worker.close()
+        for worker in self.workers.values():
+            worker.close()
 
     def dispatch(self, method, params):
         if method == "tools/list":
@@ -35,4 +40,5 @@ class Gateway(Session):
         if not isinstance(name, str) or name not in self.tools:
             raise ValueError
         args = validate(self.profile["rules"][name], params.get("arguments", {}))
-        return self.worker.call(method, {"name": name.split(".", 1)[1], "arguments": args})
+        namespace, tool = name.split(".", 1)
+        return self.workers[namespace].call(method, {"name": tool, "arguments": args})

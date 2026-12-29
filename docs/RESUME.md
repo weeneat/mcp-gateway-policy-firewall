@@ -37,3 +37,5 @@ Track implementation and test evidence by milestone.
 * 2026-12-29 W2-01c — policy: intersect grants with server tools and restrict command fields. 11 tests passed including `tests.test_policy`. Local fixture only. [Study](perf/011-W2-01c.md).
 
 * 2026-12-29 W2-01d — router: enforce the same profile on discovery and dispatch. 12 tests passed including `tests.test_gateway`. Local fixture only. [Study](perf/012-W2-01d.md).
+
+* 2026-12-29 W3-01a — router: launch and address multiple namespaced workers. 13 tests passed including `tests.test_gateway.Proxy.test_routes`. Local fixture only. [Study](perf/013-W3-01a.md).

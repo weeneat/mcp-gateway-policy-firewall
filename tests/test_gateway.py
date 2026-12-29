@@ -29,3 +29,17 @@ class Proxy(unittest.TestCase):
             self.assertEqual(gateway.dispatch("tools/list", {}), {"tools": []})
             with self.assertRaises(ValueError):
                 gateway.dispatch("tools/call", {"name": "web.fetch", "arguments": {"url": "demo"}})
+
+    def test_routes(self):
+        from pathlib import Path
+        from mcp_firewall.router import Gateway
+        cfg = decode(Path("policy.json").read_bytes())
+        for alias in ["alt", "third"]:
+            cfg["servers"][alias] = cfg["servers"]["web"]
+            cfg["rules"][alias + ".fetch"] = cfg["rules"]["web.fetch"]
+            cfg["capabilities"].append(alias + ".fetch")
+        with Gateway(cfg) as gateway:
+            for key in ["alt", "third", "web"]:
+                before = gateway.workers[key].serial
+                gateway.dispatch("tools/call", {"name": key + ".fetch", "arguments": {"url": key}})
+                self.assertEqual(gateway.workers[key].serial, before + 1)
