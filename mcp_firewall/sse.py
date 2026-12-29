@@ -57,3 +57,31 @@ class Server(HTTPServer):
     def server_close(self):
         self.detach()
         super().server_close()
+
+
+class Handler(BaseHTTPRequestHandler):
+    timeout = 5
+
+    def log_message(self, *args):
+        pass  # Never log the secret endpoint.
+
+    def parse_request(self):
+        if not super().parse_request():
+            return False
+        if not allowed(self.headers, self.server.server_port, self.server.token):
+            self.send_error(403)
+            return False
+        return True
+
+    def do_GET(self):
+        server = self.server
+        if self.path != "/sse":
+            return self.send_error(404)
+        if server.stream:
+            return self.send_error(409)
+        server.attach(self.connection)
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(f"event: endpoint\ndata: {server.endpoint}\n\n".encode())

@@ -37,3 +37,22 @@ class Transport(unittest.TestCase):
             server.service_actions()
         gateway.close.assert_called_once()
         conn.close.assert_called_once()
+
+    def handler(self):
+        from mcp_firewall.sse import Handler
+        from unittest.mock import Mock
+        h = Handler.__new__(Handler)
+        h.server = Mock(stream=None, endpoint="/messages/fake")
+        h.connection, h.send_response, h.send_header, h.end_headers = [Mock() for _ in range(4)]
+        h.send_error = Mock()
+        h.path, h.wfile = "/sse", BytesIO()
+        return h
+
+    def test_get(self):
+        h = self.handler()
+        h.do_GET()
+        h.send_response.assert_called_with(200)
+        self.assertEqual(h.wfile.getvalue(), b"event: endpoint\ndata: /messages/fake\n\n")
+        h.server.stream = h.connection
+        h.do_GET()
+        h.send_error.assert_called_with(409)

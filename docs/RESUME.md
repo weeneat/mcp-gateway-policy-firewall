@@ -65,3 +65,5 @@ Track implementation and test evidence by milestone.
 * 2026-12-29 W5-01d — sse: validate bearer credentials and bounded JSON bodies. 26 tests passed including `tests.test_sse`. Local fixture only. [Study](perf/025-W5-01d.md).
 
 * 2026-12-29 W5-01e — sse: close session resources when the event stream disconnects. 27 tests passed including `tests.test_sse`. Local fixture only. [Study](perf/026-W5-01e.md).
+
+* 2026-12-29 W5-01f — sse: announce an authenticated event endpoint. 28 tests passed including `tests.test_sse.Transport.test_get`. Local fixture only. [Study](perf/027-W5-01f.md).
