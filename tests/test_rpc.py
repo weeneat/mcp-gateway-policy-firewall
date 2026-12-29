@@ -37,3 +37,13 @@ class Frames(unittest.TestCase):
         self.assertEqual(first["error"]["code"], -32700)
         self.assertEqual(second["result"], {})
         self.assertIn("error", third)
+
+    def test_random_id(self):
+        import random
+        from mcp_firewall.rpc import Session
+        rng = random.Random(123)
+        for _ in range(100):
+            identifier = rng.randrange(-1000, 1000)
+            for key in (identifier, str(identifier)):
+                req = {"jsonrpc": "2.0", "method": "ping", "id": key}
+                self.assertEqual(Session().handle(decode(frame(req)))["id"], key)

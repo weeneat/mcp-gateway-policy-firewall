@@ -89,3 +89,5 @@ Track implementation and test evidence by milestone.
 * 2026-12-29 W6-03a — policy: reject misspelled controls and undeclared path fields. 35 tests passed including `tests.test_policy`. Local fixture only. [Study](perf/037-W6-03a.md).
 
 * 2026-12-29 W6-03b — policy: scope session capabilities to an operator-issued token. 36 tests passed including `tests.test_policy.Policy.test_tokens`. Local fixture only. [Study](perf/038-W6-03b.md).
+
+* 2026-12-29 W6-03c — test: exercise randomized path boundaries and identifier isolation. 38 tests passed including `tests.test_policy.Policy.test_random`. Local fixture only. [Study](perf/039-W6-03c.md).

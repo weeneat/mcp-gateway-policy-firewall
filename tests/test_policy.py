@@ -73,3 +73,26 @@ class Policy(unittest.TestCase):
                 os.environ["MCP_CAP_TOKEN"] = invalid
                 with self.assertRaises(ValueError):
                     scope(profile)
+
+    def test_random(self):
+        import random
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from mcp_firewall.policy import jail
+        rng = random.Random(77)
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp) / "files"
+            root.mkdir()
+            peer = root.with_name("files_backup")
+            peer.mkdir()
+            (root / "safe").mkdir()
+            (root / "alias").symlink_to(root / "safe")
+            (root / "outside").symlink_to(peer)
+            for _ in range(128):
+                key = rng.choice(["safe", "alias", "outside", "../files_backup"])
+                path = "./" * rng.randrange(5) + key + "/." * rng.randrange(6)
+                if key in ("safe", "alias"):
+                    self.assertEqual(jail(root, path), str(root / "safe"))
+                else:
+                    with self.assertRaises(ValueError):
+                        jail(root, path)
