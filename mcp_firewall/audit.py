@@ -18,7 +18,8 @@ def seal(entry):
 
 def check(line):
     row = json.loads(line)
-    if not isinstance(row, dict) or "hash" not in row or "prev" not in row:
+    fields = {"hash", "prev", "ts_ns", "caller", "tool", "decision", "args_sha256"}
+    if not isinstance(row, dict) or row.keys() != fields:
         raise ValueError("invalid audit fields")
     digest = row.pop("hash")
     if len(line) > LIMIT or line != encode(seal(row)) + b"\n":
@@ -70,3 +71,16 @@ class Audit:
             self.size = end + len(line)
             os.fdatasync(log.fileno())
             return row["hash"]
+
+
+if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Verify a firewall JSONL audit chain")
+    parser.add_argument("path")
+    parser.add_argument("head", nargs="?", help="externally retained SHA-256 head")
+    options = parser.parse_args()
+    try:
+        print(verify(options.path, options.head))
+    except (ValueError, OSError, RecursionError) as exc:
+        parser.exit(1, f"audit verification failed ({type(exc).__name__})\n")

@@ -45,3 +45,5 @@ Track implementation and test evidence by milestone.
 * 2026-12-29 W3-01c — audit: verify canonical records against an external head. 15 tests passed including `tests.test_audit.Chain.test_anchor`. Local fixture only. [Study](perf/015-W3-01c.md).
 
 * 2026-12-29 W3-01d — audit: sync linked decision records with argument digests. 16 tests passed including `tests.test_audit.Chain.test_changed_decision`. Local fixture only. [Study](perf/016-W3-01d.md).
+
+* 2026-12-29 W3-01e — audit: check concurrent writers and truncation with verifier CLI. 18 tests passed including `tests.test_audit.Chain.test_concurrent_writers`. Local fixture only. [Study](perf/017-W3-01e.md).

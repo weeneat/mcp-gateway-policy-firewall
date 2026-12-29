@@ -23,3 +23,25 @@ class Chain(TestCase):
             log.flush()
             with self.assertRaises(ValueError):
                 audit.verify(log.name)
+
+    def test_concurrent_writers(self):
+        from concurrent.futures import ThreadPoolExecutor
+
+        with NamedTemporaryFile() as log:
+            def write(i):
+                return audit.Audit(log.name).record(str(i), "read", {}, "allow")
+
+            with ThreadPoolExecutor(4) as pool:
+                heads = set(pool.map(write, range(24)))
+            self.assertIn(audit.verify(log.name), heads)
+            self.assertEqual(len(log.readlines()), 24)
+
+    def test_truncation(self):
+        with NamedTemporaryFile() as log:
+            writer = audit.Audit(log.name)
+            head = writer.record("alice", "read", {}, "allow")
+            log.truncate(0)
+            with self.assertRaises(ValueError):
+                audit.verify(log.name, head)
+            with self.assertRaises(OSError):
+                writer.record("alice", "read", {}, "allow")
