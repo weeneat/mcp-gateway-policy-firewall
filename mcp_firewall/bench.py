@@ -89,6 +89,7 @@ def sample(pid):
 
 
 def run(folder):
+    from .audit import verify
     config = folder / "policy.json"
     config.write_text(json.dumps(policy()))
     audit = folder / "audit.jsonl"
@@ -109,6 +110,11 @@ def run(folder):
     raw = dict(pairs_ns=pairs, memory=memory, python=sys.version, host=os.uname(),
                affinity=sorted(os.sched_getaffinity(0)), run=folder.name)
     (folder / "samples.json").write_text(json.dumps(raw))
+    verify(audit)
+    with audit.open() as stream:
+        recorded = [json.loads(line)["tool"] for line in stream]
+    if recorded != TOOLS * ((COUNT + 100) // 5):
+        raise ValueError("Missing or misrouted audit decisions")
     return pairs, memory
 
 
@@ -129,3 +135,27 @@ def summarize(pairs, memory):
     return dict(passed=ok, pairs=COUNT, stable_five=stable, peak_bytes=max(hwm),
                 rss_span_bytes=span, direct=percentiles(direct), proxy=percentiles(proxy),
                 added=extra)
+
+
+def timeout(*_):
+    raise TimeoutError("Benchmark exceeded two minutes")
+
+
+def main():
+    if len(sys.argv) != 1:
+        sys.exit("Usage: python3 -m mcp_firewall.bench")
+    folder = Path(".bench") / str(time.time_ns())
+    folder.mkdir(parents=True, mode=0o700)
+    print(f"Benchmark evidence in {folder}", flush=True)
+    signal.signal(signal.SIGALRM, timeout)
+    signal.alarm(120)
+    result = summarize(*run(folder))
+    signal.alarm(0)
+    report = json.dumps(result, indent=2)
+    (folder / "summary.json").write_text(report + "\n")
+    print(report)
+    return 0 if result["passed"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
