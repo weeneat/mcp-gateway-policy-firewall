@@ -53,3 +53,5 @@ Track implementation and test evidence by milestone.
 * 2026-12-29 W4-01a — taint: scan encoded secrets and release only inspected text. 20 tests passed including `tests.test_guard`. Local fixture only. [Study](perf/019-W4-01a.md).
 
 * 2026-12-29 W4-01b — guard: meter each tool with a monotonic token bucket. 21 tests passed including `tests.test_guard.Guard.test_bucket`. Local fixture only. [Study](perf/020-W4-01b.md).
+
+* 2026-12-29 W4-01c — router: block secret egress and retain session taint across calls. 22 tests passed including `tests.test_gateway.Proxy.test_taint`. Local fixture only. [Study](perf/021-W4-01c.md).

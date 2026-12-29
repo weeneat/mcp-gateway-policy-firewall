@@ -1,3 +1,5 @@
+import time
+from .guard import Budget, sanitize, sensitive
 from .audit import Audit
 from .policy import catalog, validate
 from .rpc import Session, VERSION, INFO
@@ -8,6 +10,8 @@ class Gateway(Session):
     def __init__(self, profile, log):
         self.audit = Audit(log)
         self.profile = profile
+        self.tainted = False
+        self.budget = Budget()
         self.workers = {}
         self.tools = {}
 
@@ -42,10 +46,19 @@ class Gateway(Session):
             self.audit.record(caller, "<unknown>", params, "deny")
             raise ValueError
         try:
-            args = validate(self.profile["rules"][name], params.get("arguments", {}))
+            rule = self.profile["rules"][name]
+            args = validate(rule, params.get("arguments", {}))
+            self.budget.take(name, rule, time.monotonic())
+            if rule["tier"] == "NETWORK_EGRESS" and any(map(sensitive, args.values())):
+                raise ValueError
+            if rule["tier"] == "DESTRUCTIVE" or (self.tainted and rule["tier"] == "NETWORK_EGRESS"):
+                raise ValueError
         except (ValueError, OSError):
             self.audit.record(caller, name, params.get("arguments"), "deny")
             raise ValueError from None
         self.audit.record(caller, name, args, "allow")
         namespace, tool = name.split(".", 1)
-        return self.workers[namespace].call(method, {"name": tool, "arguments": args})
+        result = self.workers[namespace].call(method, {"name": tool, "arguments": args})
+        if rule.get("untrusted", False):
+            self.tainted = True
+        return sanitize(result)

@@ -64,3 +64,20 @@ class Proxy(unittest.TestCase):
             with self.assertRaises(OSError):
                 gateway.dispatch("tools/call", {"name": "web.fetch", "arguments": {"url": "x"}})
             self.assertEqual(before, gateway.workers["web"].serial)
+
+    def test_taint(self):
+        cfg = decode(Path("policy.json").read_bytes())
+        with Gateway(cfg, self.log) as gateway:
+            def call(tool, url):
+                return gateway.dispatch("tools/call", {"name": "web." + tool,
+                                                       "arguments": {"url": url}})
+            worker = gateway.workers["web"]
+            before = worker.serial
+            with self.assertRaises(ValueError):
+                call("send", "?secret=x")
+            self.assertFalse(gateway.tainted)
+            self.assertEqual(call("fetch", "sk-12345678")["content"][0]["text"], "[REDACTED]")
+            self.assertTrue(gateway.tainted)
+            with self.assertRaises(ValueError):
+                call("send", "demo")
+            self.assertEqual(worker.serial, before + 1)

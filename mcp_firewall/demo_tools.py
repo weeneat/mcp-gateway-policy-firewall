@@ -7,7 +7,7 @@ def text(value):
 
 
 class Demo(Session):
-    tools = {"web": {"fetch": ["url"]}, "fs": {"read": ["path"]},
+    tools = {"web": {"fetch": ["url"], "send": ["url"]}, "fs": {"read": ["path"]},
              "git": {"status": ["command"]}}
 
     def __init__(self, group):

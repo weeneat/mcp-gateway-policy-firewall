@@ -23,7 +23,8 @@
   "capabilities": [
     "web.fetch",
     "fs.read",
-    "git.status"
+    "git.status",
+    "web.send"
   ],
   "rules": {
     "web.fetch": {
@@ -82,6 +83,23 @@
       "commands": [
         "command"
       ]
+    },
+    "web.send": {
+      "tier": "NETWORK_EGRESS",
+      "untrusted": true,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "description": "Mock URL submission, offline"
     }
   }
 }
