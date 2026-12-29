@@ -32,3 +32,16 @@ class BenchTests(unittest.TestCase):
             self.assertFalse(bench.summarize(pairs, samples[:-1] + [bad])["passed"])
         pairs[-101:] = [[10, 2_000_010]] * 101
         self.assertFalse(bench.summarize(pairs, samples)["passed"])
+
+    def test_containment(self):
+        from unittest.mock import patch
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        with TemporaryDirectory() as tmp, patch("builtins.print"):
+            cases = {str(i): True for i in range(27)}
+            with patch("mcp_firewall.redteam.run", return_value=cases):
+                self.assertTrue(bench.containment(Path(tmp)))
+                cases["1"] = False
+                self.assertFalse(bench.containment(Path(tmp)))
+                del cases["1"]
+                self.assertFalse(bench.containment(Path(tmp)))

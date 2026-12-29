@@ -141,6 +141,15 @@ def timeout(*_):
     raise TimeoutError("Benchmark exceeded two minutes")
 
 
+def containment(folder):
+    from .redteam import run as attacks
+    cases = attacks()
+    (folder / "containment.json").write_text(json.dumps(cases, indent=2) + "\n")
+    for label, status in cases.items():
+        print("PASS" if status else "FAIL", label)
+    return len(cases) == 27 and all(cases.values())
+
+
 def main():
     if len(sys.argv) != 1:
         sys.exit("Usage: python3 -m mcp_firewall.bench")
@@ -149,7 +158,10 @@ def main():
     print(f"Benchmark evidence in {folder}", flush=True)
     signal.signal(signal.SIGALRM, timeout)
     signal.alarm(120)
+    contained = containment(folder)
     result = summarize(*run(folder))
+    result["containment"] = contained
+    result["passed"] = result["passed"] and contained
     signal.alarm(0)
     report = json.dumps(result, indent=2)
     (folder / "summary.json").write_text(report + "\n")
