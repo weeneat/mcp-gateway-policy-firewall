@@ -13,3 +13,15 @@ class Frames(unittest.TestCase):
                 decode(invalid)
         with self.assertRaises(ValueError):
             frame('a' * LIMIT)
+
+    def test_handshake(self):
+        from mcp_firewall.rpc import Session
+        session = Session()
+        req = {"jsonrpc": "2.0", "id": "key", "method": "tools/list"}
+        self.assertIn("error", session.handle(req))
+        self.assertIn("result", session.handle(dict(req, method="initialize")))
+        self.assertIn("error", session.handle(req))
+        self.assertIsNone(session.handle({"jsonrpc": "2.0", "method": "notifications/initialized"}))
+        self.assertIn("error", session.handle(dict(req, method="unknown")))
+        self.assertEqual(session.handle(dict(req, method="ping"))["id"], "key")
+        self.assertIn("error", session.handle(dict(req, id=True)))

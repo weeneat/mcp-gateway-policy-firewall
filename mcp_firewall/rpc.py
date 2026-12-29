@@ -32,3 +32,36 @@ def frame(obj):
 
 def error(key, code, message):
     return {"jsonrpc": "2.0", "id": key, "error": {"code": code, "message": message}}
+
+
+class Session:
+    state = "new"
+
+    def handle(self, req):
+        if not isinstance(req, dict) or req.get("jsonrpc") != "2.0" or not isinstance(
+                req.get("method"), str) or type(req.get("id", 0)) not in (str, int):
+            return error(None, -32600, "invalid request")
+        method, params = req["method"], req.get("params", {})
+        if "id" not in req:
+            if method == "notifications/initialized" and self.state == "starting":
+                self.state = "ready"
+            return None
+        key = req["id"]
+        if method == "initialize" and self.state == "new" and isinstance(params, dict):
+            result = {"protocolVersion": VERSION, "capabilities": {"tools": {}},
+                      "serverInfo": INFO}
+            self.state = "starting"
+        elif method == "ping":
+            result = {}
+        elif self.state != "ready":
+            return error(key, -32600, "session not ready")
+        elif method in ("tools/list", "tools/call"):
+            try:
+                result = self.dispatch(method, params)
+            except ValueError:
+                return error(key, -32602, "invalid or denied")
+            except OSError:
+                return error(key, -32603, "gateway unavailable")
+        else:
+            return error(key, -32601, "unknown method")
+        return {"jsonrpc": "2.0", "id": key, "result": result}
