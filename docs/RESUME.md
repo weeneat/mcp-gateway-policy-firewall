@@ -49,3 +49,5 @@ Track implementation and test evidence by milestone.
 * 2026-12-29 W3-01e — audit: check concurrent writers and truncation with verifier CLI. 18 tests passed including `tests.test_audit.Chain.test_concurrent_writers`. Local fixture only. [Study](perf/017-W3-01e.md).
 
 * 2026-12-29 W3-01f — router: require a synced audit decision before forwarding. 19 tests passed including `tests.test_gateway.Proxy.test_web`. Local fixture only. [Study](perf/018-W3-01f.md).
+
+* 2026-12-29 W4-01a — taint: scan encoded secrets and release only inspected text. 20 tests passed including `tests.test_guard`. Local fixture only. [Study](perf/019-W4-01a.md).
