@@ -68,3 +68,19 @@ def catalog(profile, namespace, listing):
             visible[key] = {"name": key, "inputSchema": rule["schema"],
                             "description": rule.get("description", key)}
     return visible
+
+
+def scope(profile):
+    """Resolve an optional capability token once, before launching any workers."""
+    token = os.environ.pop("MCP_CAP_TOKEN", "")
+    allowed = {"caller", "servers", "capabilities", "rules", "tokens"}
+    if profile.keys() - allowed:
+        raise ValueError("unknown profile field")
+    if "tokens" not in profile:
+        return profile
+    from hashlib import sha256
+    digest = sha256(token.encode()).hexdigest()
+    if len(token) < 32 or digest not in profile["tokens"]:
+        raise ValueError("missing or invalid capability token")
+    grants = profile["tokens"][digest]
+    return dict(profile, capabilities=set(profile["capabilities"]).intersection(grants))

@@ -1,3 +1,4 @@
+from .policy import scope
 import sys
 from .rpc import serve, decode
 from .router import Gateway
@@ -14,7 +15,7 @@ def main(args):
     if len(args) != 2:
         sys.exit("usage: python3 -m mcp_firewall POLICY AUDIT [--dry-run] [--sse PORT]")
     with open(args[0], "rb") as config:
-        profile = decode(config.read())
+        profile = scope(decode(config.read()))
     if port is not None:
         from .sse import serve as listen
         return listen(port, lambda: Gateway(profile, args[1], dry=dry))

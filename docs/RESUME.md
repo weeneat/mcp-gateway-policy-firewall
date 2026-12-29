@@ -87,3 +87,5 @@ Track implementation and test evidence by milestone.
 * 2026-12-29 W6-02d — bench: verify audit order and fail incomplete or over-budget runs. 34 tests passed including `tests.test_bench.BenchTests`. Local fixture only. [Study](perf/036-W6-02d.md).
 
 * 2026-12-29 W6-03a — policy: reject misspelled controls and undeclared path fields. 35 tests passed including `tests.test_policy`. Local fixture only. [Study](perf/037-W6-03a.md).
+
+* 2026-12-29 W6-03b — policy: scope session capabilities to an operator-issued token. 36 tests passed including `tests.test_policy.Policy.test_tokens`. Local fixture only. [Study](perf/038-W6-03b.md).

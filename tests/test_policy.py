@@ -57,3 +57,19 @@ class Policy(unittest.TestCase):
                        dict(rule(), commands=["pth"]), dict(rule(), untrust=True)]:
             with self.assertRaises(ValueError):
                 validate(config, {"path": "../outside"})
+
+    def test_tokens(self):
+        import os
+        from hashlib import sha256
+        from unittest.mock import patch
+        from mcp_firewall.policy import scope
+        key = "a" * 64
+        digest = sha256(key.encode()).hexdigest()
+        profile = {"capabilities": ["read", "write"], "tokens": {digest: ["read", "root"]}}
+        with patch.dict(os.environ, MCP_CAP_TOKEN=key):
+            self.assertEqual(scope(profile)["capabilities"], {"read"})
+            self.assertNotIn("MCP_CAP_TOKEN", os.environ)
+            for invalid in ["", "b" * 64]:
+                os.environ["MCP_CAP_TOKEN"] = invalid
+                with self.assertRaises(ValueError):
+                    scope(profile)
