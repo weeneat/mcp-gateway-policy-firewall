@@ -8,6 +8,10 @@ def validate(rule, args):
     schema = rule["schema"]
     props = schema["properties"]
     required = schema.get("required", [])
+    keys = {"tier", "schema", "paths", "commands", "description", "untrusted", "rate", "burst"}
+    guarded = set(rule.get("paths", {})) | set(rule.get("commands", []))
+    if rule.keys() - keys or guarded - props.keys():
+        raise ValueError
     if (rule["tier"] not in TIERS or schema["type"] != "object"
             or schema.get("additionalProperties") is not False
             or schema.keys() - {"type", "properties", "required", "additionalProperties"}

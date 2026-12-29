@@ -51,3 +51,9 @@ class Policy(unittest.TestCase):
         listing["tools"].append({"name": "read"})
         with self.assertRaises(ValueError):
             catalog(profile, "fs", listing)
+
+    def test_mistyped(self):
+        for config in [dict(rule(), paths={"pth": "/tmp"}), dict(rule(), path="/tmp"),
+                       dict(rule(), commands=["pth"]), dict(rule(), untrust=True)]:
+            with self.assertRaises(ValueError):
+                validate(config, {"path": "../outside"})
