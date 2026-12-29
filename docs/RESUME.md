@@ -77,3 +77,5 @@ Track implementation and test evidence by milestone.
 * 2026-12-29 W6-01a — redteam: verify path and schema denials against live workers. 31 tests passed including `tests.test_attacks`. Local fixture only. [Study](perf/031-W6-01a.md).
 
 * 2026-12-29 W6-01b — redteam: exercise command injection, secret leakage and follow-up calls. 31 tests passed including `tests.test_attacks`. Local fixture only. [Study](perf/032-W6-01b.md).
+
+* 2026-12-29 W6-02a — bench: reject miscorrelated benchmark responses. 32 tests passed including `tests.test_bench`. Local fixture only. [Study](perf/033-W6-02a.md).
