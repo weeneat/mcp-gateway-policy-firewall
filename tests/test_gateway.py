@@ -1,3 +1,4 @@
+from mcp_firewall.approval import Gate
 from tempfile import TemporaryDirectory
 from pathlib import Path
 from mcp_firewall.router import Gateway
@@ -67,7 +68,7 @@ class Proxy(unittest.TestCase):
 
     def test_taint(self):
         cfg = decode(Path("policy.json").read_bytes())
-        with Gateway(cfg, self.log) as gateway:
+        with Gateway(cfg, self.log, Gate(lambda _: "d")) as gateway:
             def call(tool, url):
                 return gateway.dispatch("tools/call", {"name": "web." + tool,
                                                        "arguments": {"url": url}})
@@ -81,3 +82,27 @@ class Proxy(unittest.TestCase):
             with self.assertRaises(ValueError):
                 call("send", "demo")
             self.assertEqual(worker.serial, before + 1)
+
+    def test_consent(self):
+        cfg = decode(Path("policy.json").read_bytes())
+        root = self.log.parent / "scratch"
+        root.mkdir()
+        target = root / "file"
+        target.touch()
+        cfg["capabilities"].append("fs.delete")
+        cfg["rules"]["fs.delete"] = dict(cfg["rules"]["fs.read"], tier="DESTRUCTIVE",
+                                         paths={"path": str(root)})
+        answers = iter("dax")
+        with Gateway(cfg, self.log, Gate(lambda _: next(answers))) as gateway:
+            params = {"name": "fs.delete", "arguments": {"path": "file"}}
+            serial = gateway.workers["fs"].serial
+            with self.assertRaises(ValueError):
+                gateway.dispatch("tools/call", params)
+            self.assertTrue(target.exists())
+            gateway.dispatch("tools/call", params)
+            self.assertFalse(target.exists())
+            with self.assertRaises(ValueError):
+                gateway.dispatch("tools/call", params)
+            self.assertEqual(gateway.workers["fs"].serial, serial + 1)
+            rows = list(map(decode, self.log.read_bytes().splitlines()))
+            self.assertEqual([r["decision"] for r in rows], ["deny", "approved", "deny"])

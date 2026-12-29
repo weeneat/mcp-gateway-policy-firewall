@@ -1,3 +1,4 @@
+from .approval import Gate
 import time
 from .guard import Budget, sanitize, sensitive
 from .audit import Audit
@@ -7,7 +8,8 @@ from .transport import Worker
 
 
 class Gateway(Session):
-    def __init__(self, profile, log):
+    def __init__(self, profile, log, gate=None):
+        self.gate = gate or Gate()
         self.audit = Audit(log)
         self.profile = profile
         self.tainted = False
@@ -51,12 +53,11 @@ class Gateway(Session):
             self.budget.take(name, rule, time.monotonic())
             if rule["tier"] == "NETWORK_EGRESS" and any(map(sensitive, args.values())):
                 raise ValueError
-            if rule["tier"] == "DESTRUCTIVE" or (self.tainted and rule["tier"] == "NETWORK_EGRESS"):
-                raise ValueError
+            decision = self.gate.decide(name, args, rule["tier"], self.tainted)
         except (ValueError, OSError):
             self.audit.record(caller, name, params.get("arguments"), "deny")
             raise ValueError from None
-        self.audit.record(caller, name, args, "allow")
+        self.audit.record(caller, name, args, decision)
         namespace, tool = name.split(".", 1)
         result = self.workers[namespace].call(method, {"name": tool, "arguments": args})
         if rule.get("untrusted", False):

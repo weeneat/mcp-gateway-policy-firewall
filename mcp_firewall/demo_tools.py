@@ -7,7 +7,7 @@ def text(value):
 
 
 class Demo(Session):
-    tools = {"web": {"fetch": ["url"], "send": ["url"]}, "fs": {"read": ["path"]},
+    tools = {"web": {"fetch": ["url"], "send": ["url"]}, "fs": {"read": ["path"], "delete": ["path"]},
              "git": {"status": ["command"]}}
 
     def __init__(self, group):
@@ -28,6 +28,10 @@ class Demo(Session):
                 or not all(isinstance(v, str) for v in args.values())):
             raise ValueError
         if self.group == "fs":
+            if params["name"] == "delete":
+                import os
+                os.unlink(args["path"])
+                return text("deleted")
             with open(args["path"], "rb") as source:
                 return text(source.read(8192).decode(errors="replace"))
         if self.group == "git":

@@ -57,3 +57,5 @@ Track implementation and test evidence by milestone.
 * 2026-12-29 W4-01c — router: block secret egress and retain session taint across calls. 22 tests passed including `tests.test_gateway.Proxy.test_taint`. Local fixture only. [Study](perf/021-W4-01c.md).
 
 * 2026-12-29 W5-01a — approval: prompt on the controlling terminal and remember denials. 23 tests passed including `tests.test_approval`. Local fixture only. [Study](perf/022-W5-01a.md).
+
+* 2026-12-29 W5-01b — router: require one-time consent for destructive operations. 24 tests passed including `tests.test_gateway.Proxy.test_consent`. Local fixture only. [Study](perf/023-W5-01b.md).
