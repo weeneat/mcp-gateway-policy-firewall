@@ -34,3 +34,20 @@ class Policy(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     validate(cfg, {"path": path})
             self.assertEqual(validate(cfg, {"path": "new"})["path"], str(root / "new"))
+
+    def test_command(self):
+        cfg = dict(rule("cmd"), commands=["cmd"])
+        validate(cfg, {"cmd": "status"})
+        for bad in ["ls;pwd", "ls|wc", "$(id)", "ls&&pwd", "echo\nhi"]:
+            with self.assertRaises(ValueError):
+                validate(cfg, {"cmd": bad})
+
+    def test_grants(self):
+        from mcp_firewall.policy import catalog
+        listing = {"tools": [{"name": "read"}, {"name": "write"}, {"name": "a.b"}]}
+        profile = {"capabilities": ["fs.read", "fs.a.b", "fs.missing"],
+                   "rules": {k: rule() for k in ["fs.read", "fs.write", "fs.a.b"]}}
+        self.assertEqual(list(catalog(profile, "fs", listing)), ["fs.read"])
+        listing["tools"].append({"name": "read"})
+        with self.assertRaises(ValueError):
+            catalog(profile, "fs", listing)

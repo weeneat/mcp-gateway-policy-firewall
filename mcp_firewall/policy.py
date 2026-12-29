@@ -24,6 +24,9 @@ def validate(rule, args):
                     or ("enum" in spec and value not in spec["enum"])
                     or ("pattern" in spec and not re.fullmatch(spec["pattern"], value))):
                 raise ValueError
+    for key in rule.get("commands", []):
+        if key in args and not re.fullmatch(r"[a-zA-Z0-9_./ -]+", args[key]):
+            raise ValueError
     clean = args.copy()
     for key, root in rule.get("paths", {}).items():
         if key in args:
@@ -44,3 +47,20 @@ def jail(root, path):
     if os.path.commonpath([root, target]) != root:
         raise ValueError
     return target
+
+
+def catalog(profile, namespace, listing):
+    grants = set(profile["capabilities"])
+    visible = {}
+    for tool in listing["tools"]:
+        name = tool["name"]
+        if not isinstance(name, str) or not re.fullmatch(r"[a-zA-Z0-9_-]{1,64}", name):
+            continue
+        key = namespace + "." + name
+        rule = profile["rules"].get(key)
+        if rule and key in grants and rule["tier"] in TIERS:
+            if key in visible:
+                raise ValueError("ambiguous name")
+            visible[key] = {"name": key, "inputSchema": rule["schema"],
+                            "description": rule.get("description", key)}
+    return visible
