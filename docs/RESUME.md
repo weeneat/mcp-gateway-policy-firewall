@@ -63,3 +63,5 @@ Track implementation and test evidence by milestone.
 * 2026-12-29 W5-01c — cli: simulate policy and taint without forwarding tool calls. 25 tests passed including `tests.test_gateway.Proxy.test_dry`. Local fixture only. [Study](perf/024-W5-01c.md).
 
 * 2026-12-29 W5-01d — sse: validate bearer credentials and bounded JSON bodies. 26 tests passed including `tests.test_sse`. Local fixture only. [Study](perf/025-W5-01d.md).
+
+* 2026-12-29 W5-01e — sse: close session resources when the event stream disconnects. 27 tests passed including `tests.test_sse`. Local fixture only. [Study](perf/026-W5-01e.md).
