@@ -1,12 +1,87 @@
 {
   "caller": "demo",
-  "servers": {"web": ["python3", "-m", "mcp_firewall.demo_tools", "web"]},
-  "capabilities": ["web.fetch"],
+  "servers": {
+    "web": [
+      "python3",
+      "-m",
+      "mcp_firewall.demo_tools",
+      "web"
+    ],
+    "fs": [
+      "python3",
+      "-m",
+      "mcp_firewall.demo_tools",
+      "fs"
+    ],
+    "git": [
+      "python3",
+      "-m",
+      "mcp_firewall.demo_tools",
+      "git"
+    ]
+  },
+  "capabilities": [
+    "web.fetch",
+    "fs.read",
+    "git.status"
+  ],
   "rules": {
     "web.fetch": {
-      "tier": "READ_ONLY", "untrusted": true,
-      "schema": {"type": "object", "properties": {"url": {"type": "string"}},
-                 "required": ["url"], "additionalProperties": false}
+      "tier": "READ_ONLY",
+      "untrusted": true,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "fs.read": {
+      "tier": "READ_ONLY",
+      "untrusted": true,
+      "schema": {
+        "type": "object",
+        "required": [
+          "path"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "paths": {
+        "path": "examples/workspace"
+      }
+    },
+    "git.status": {
+      "tier": "READ_ONLY",
+      "untrusted": true,
+      "schema": {
+        "type": "object",
+        "required": [
+          "command"
+        ],
+        "properties": {
+          "command": {
+            "type": "string",
+            "enum": [
+              "status"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "commands": [
+        "command"
+      ]
     }
   }
 }

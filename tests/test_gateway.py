@@ -43,3 +43,12 @@ class Proxy(unittest.TestCase):
                 before = gateway.workers[key].serial
                 gateway.dispatch("tools/call", {"name": key + ".fetch", "arguments": {"url": key}})
                 self.assertEqual(gateway.workers[key].serial, before + 1)
+
+    def test_local(self):
+        from pathlib import Path
+        from mcp_firewall.router import Gateway
+        with Gateway(decode(Path("policy.json").read_bytes())) as gateway:
+            for name, args, prefix in [("fs.read", {"path": "hello.txt"}, "hello"),
+                                       ("git.status", {"command": "status"}, "git status")]:
+                result = gateway.dispatch("tools/call", {"name": name, "arguments": args})
+                self.assertTrue(result["content"][0]["text"].startswith(prefix))
