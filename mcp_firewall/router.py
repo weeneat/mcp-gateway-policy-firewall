@@ -1,10 +1,12 @@
+from .audit import Audit
 from .policy import catalog, validate
 from .rpc import Session, VERSION, INFO
 from .transport import Worker
 
 
 class Gateway(Session):
-    def __init__(self, profile):
+    def __init__(self, profile, log):
+        self.audit = Audit(log)
         self.profile = profile
         self.workers = {}
         self.tools = {}
@@ -34,11 +36,16 @@ class Gateway(Session):
     def dispatch(self, method, params):
         if method == "tools/list":
             return {"tools": list(self.tools.values())}
-        if not isinstance(params, dict):
-            raise ValueError
-        name = params.get("name")
+        name = params.get("name") if isinstance(params, dict) else None
+        caller = self.profile["caller"]
         if not isinstance(name, str) or name not in self.tools:
+            self.audit.record(caller, "<unknown>", params, "deny")
             raise ValueError
-        args = validate(self.profile["rules"][name], params.get("arguments", {}))
+        try:
+            args = validate(self.profile["rules"][name], params.get("arguments", {}))
+        except (ValueError, OSError):
+            self.audit.record(caller, name, params.get("arguments"), "deny")
+            raise ValueError from None
+        self.audit.record(caller, name, args, "allow")
         namespace, tool = name.split(".", 1)
         return self.workers[namespace].call(method, {"name": tool, "arguments": args})
